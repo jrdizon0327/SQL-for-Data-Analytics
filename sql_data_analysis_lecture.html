@@ -1,0 +1,765 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #1a1a2e;
+    --accent: #378ADD;
+    --accent-light: #E6F1FB;
+    --accent-mid: #B5D4F4;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  body { font-family: var(--sans); background: transparent; }
+
+  .lecture-wrap { max-width: 680px; padding: 1rem 0; }
+
+  .lesson-header {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .lesson-icon {
+    width: 48px; height: 48px; border-radius: var(--border-radius-md);
+    background: #E6F1FB; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .lesson-icon i { font-size: 24px; color: #185FA5; }
+  .lesson-meta { flex: 1; }
+  .lesson-meta h2 { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .lesson-meta p { font-size: 13px; color: var(--color-text-secondary); }
+  .lesson-badge {
+    font-size: 11px; font-weight: 500; padding: 4px 10px;
+    border-radius: 20px; background: #E1F5EE; color: #0F6E56;
+    border: 0.5px solid #9FE1CB; white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 1.25rem;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 4px;
+  }
+  .tab-btn {
+    flex: 1; padding: 7px 4px; font-size: 12px; font-family: var(--sans);
+    font-weight: 500; border: none; border-radius: 6px;
+    background: transparent; color: var(--color-text-secondary);
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    border: 0.5px solid var(--color-border-secondary);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--color-text-tertiary);
+    margin-bottom: 0.75rem; margin-top: 1.5rem;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .syntax-card {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    background: var(--color-background-primary);
+  }
+  .syntax-head {
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer; user-select: none;
+  }
+  .syntax-head:hover { background: var(--color-background-secondary); }
+  .syntax-badge {
+    font-size: 10px; font-weight: 500; font-family: var(--mono);
+    padding: 3px 8px; border-radius: 4px; flex-shrink: 0;
+  }
+  .syntax-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .syntax-desc { font-size: 12px; color: var(--color-text-secondary); }
+  .toggle-icon { font-size: 14px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .syntax-body { display: none; padding: 1rem; }
+  .syntax-body.open { display: block; }
+  .toggle-icon.open { transform: rotate(180deg); }
+
+  .purpose-pill {
+    display: inline-block; font-size: 11px; padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 10px; font-weight: 500;
+  }
+
+  pre {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.85rem 1rem;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+    color: var(--color-text-primary);
+  }
+  .kw { color: #185FA5; font-weight: 500; }
+  .fn { color: #0F6E56; }
+  .val { color: #854F0B; }
+  .cmt { color: var(--color-text-tertiary); font-style: italic; }
+  .tbl { color: #533AB7; }
+
+  .tip-box {
+    background: #E6F1FB; border-left: 3px solid #378ADD;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    padding: 0.65rem 0.9rem; margin-top: 0.75rem;
+    font-size: 12.5px; color: #0C447C; line-height: 1.6;
+  }
+  .warn-box {
+    background: #FAEEDA; border-left: 3px solid #BA7517;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    padding: 0.65rem 0.9rem; margin-top: 0.75rem;
+    font-size: 12.5px; color: #633806; line-height: 1.6;
+  }
+
+  .roadmap-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.75rem; margin-top: 0.5rem;
+  }
+  .roadmap-card {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 0.9rem 1rem;
+    background: var(--color-background-primary);
+  }
+  .roadmap-num {
+    font-size: 11px; font-weight: 500; font-family: var(--mono);
+    color: var(--color-text-tertiary); margin-bottom: 4px;
+  }
+  .roadmap-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .roadmap-sub { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .roadmap-tag {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 10px; margin-top: 6px;
+  }
+
+  .powerbi-step {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.75rem;
+    background: var(--color-background-primary);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; font-family: var(--mono);
+    background: #E6F1FB; color: #185FA5;
+  }
+  .step-content h4 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .step-content p { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.6; }
+  .step-content pre { margin-top: 0.5rem; }
+
+  .cheat-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .cheat-card {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.75rem 0.9rem;
+    background: var(--color-background-primary);
+  }
+  .cheat-card h4 { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .cheat-card code {
+    display: block; font-family: var(--mono); font-size: 11.5px;
+    color: var(--color-text-primary); line-height: 1.8;
+  }
+  .cheat-card .kw { color: #185FA5; }
+  .cheat-card .fn { color: #0F6E56; }
+
+  .quiz-wrap { margin-top: 0.5rem; }
+  .quiz-q {
+    font-size: 14px; font-weight: 500; color: var(--color-text-primary);
+    margin-bottom: 0.75rem; line-height: 1.6;
+  }
+  .quiz-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-opt {
+    padding: 0.65rem 1rem; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    font-size: 13px; font-family: var(--mono);
+    cursor: pointer; background: var(--color-background-primary);
+    color: var(--color-text-primary); text-align: left;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { background: var(--color-background-secondary); }
+  .quiz-opt.correct { background: #EAF3DE; border-color: #97C459; color: #27500A; }
+  .quiz-opt.wrong { background: #FCEBEB; border-color: #F09595; color: #501313; }
+  .quiz-feedback {
+    margin-top: 0.75rem; font-size: 13px; padding: 0.65rem 0.9rem;
+    border-radius: var(--border-radius-md); display: none;
+  }
+  .quiz-next {
+    margin-top: 1rem; padding: 0.6rem 1.2rem;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    font-size: 13px; font-family: var(--sans); font-weight: 500;
+    cursor: pointer; color: var(--color-text-primary);
+    display: none;
+  }
+  .quiz-progress {
+    font-size: 12px; color: var(--color-text-tertiary);
+    margin-bottom: 1rem; font-family: var(--mono);
+  }
+</style>
+
+<div class="lecture-wrap">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">SQL for Data Analysis – Interactive Lecture</h2>
+
+  <div class="lesson-header">
+    <div class="lesson-icon"><i class="ti ti-database" aria-hidden="true"></i></div>
+    <div class="lesson-meta">
+      <h2>SQL for Data Analysis</h2>
+      <p>Common syntax used in querying and exploring datasets — using ncr_ride_bookings</p>
+    </div>
+    <span class="lesson-badge">Data Analytics L3</span>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('syntax')" role="tab">Syntax Guide</button>
+    <button class="tab-btn" onclick="switchTab('powerbi')" role="tab">Power BI Connect</button>
+    <button class="tab-btn" onclick="switchTab('roadmap')" role="tab">Next Lectures</button>
+    <button class="tab-btn" onclick="switchTab('cheatsheet')" role="tab">Cheat Sheet</button>
+    <button class="tab-btn" onclick="switchTab('quiz')" role="tab">Quiz</button>
+  </div>
+
+  <!-- SYNTAX PANEL -->
+  <div id="panel-syntax" class="panel active">
+
+    <p class="section-label">Foundational queries</p>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#E6F1FB;color:#185FA5">SELECT</span>
+        <div>
+          <div class="syntax-title">SELECT, FROM, WHERE</div>
+          <div class="syntax-desc">Retrieve and filter rows from a table</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#E6F1FB;color:#185FA5">✦ Purpose — retrieve specific data from a table</span>
+        <pre><span class="kw">SELECT</span> booking_id, customer_id, vehicle_type, booking_value
+<span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">WHERE</span>  booking_status = <span class="val">'Completed'</span>
+  <span class="kw">AND</span>  booking_value > <span class="val">500</span>;</pre>
+        <div class="tip-box"><i class="ti ti-info-circle" aria-hidden="true"></i> Use <code>SELECT *</code> only to explore. In production queries, always name your columns — it's faster and clearer.</div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#E1F5EE;color:#0F6E56">AGG</span>
+        <div>
+          <div class="syntax-title">GROUP BY + Aggregate Functions</div>
+          <div class="syntax-desc">Summarize data by category</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#E1F5EE;color:#0F6E56">✦ Purpose — count, sum, and average grouped records</span>
+        <pre><span class="kw">SELECT</span>
+    vehicle_type,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_rides,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(booking_value), <span class="val">2</span>) <span class="kw">AS</span> avg_fare,
+    <span class="fn">SUM</span>(ride_distance) <span class="kw">AS</span> total_km
+<span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">WHERE</span>  booking_status = <span class="val">'Completed'</span>
+<span class="kw">GROUP BY</span> vehicle_type
+<span class="kw">ORDER BY</span> total_rides <span class="kw">DESC</span>;</pre>
+        <div class="tip-box">Common aggregate functions: <code>COUNT()</code> · <code>SUM()</code> · <code>AVG()</code> · <code>MIN()</code> · <code>MAX()</code></div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#FAEEDA;color:#854F0B">FILTER</span>
+        <div>
+          <div class="syntax-title">HAVING</div>
+          <div class="syntax-desc">Filter groups after aggregation</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#FAEEDA;color:#854F0B">✦ Purpose — filter GROUP BY results (WHERE runs before grouping, HAVING runs after)</span>
+        <pre><span class="kw">SELECT</span>
+    vehicle_type,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_rides
+<span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">GROUP BY</span> vehicle_type
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) > <span class="val">5000</span>;</pre>
+        <div class="warn-box">⚠ Common mistake: using <code>HAVING</code> when you mean <code>WHERE</code>. Rule — if it filters raw rows, use <code>WHERE</code>. If it filters aggregated results, use <code>HAVING</code>.</div>
+      </div>
+    </div>
+
+    <p class="section-label">Intermediate analysis</p>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#EEEDFE;color:#534AB7">JOIN</span>
+        <div>
+          <div class="syntax-title">JOIN (INNER, LEFT, RIGHT)</div>
+          <div class="syntax-desc">Combine data from multiple tables</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#EEEDFE;color:#534AB7">✦ Purpose — link related tables using a common key</span>
+        <pre><span class="cmt">-- INNER JOIN: only matching rows</span>
+<span class="kw">SELECT</span> r.booking_id, r.vehicle_type, d.driver_name
+<span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span> r
+<span class="kw">INNER JOIN</span> <span class="tbl">drivers</span> d <span class="kw">ON</span> r.driver_id = d.driver_id;
+
+<span class="cmt">-- LEFT JOIN: all bookings, even unmatched drivers</span>
+<span class="kw">SELECT</span> r.booking_id, d.driver_name
+<span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span> r
+<span class="kw">LEFT JOIN</span> <span class="tbl">drivers</span> d <span class="kw">ON</span> r.driver_id = d.driver_id;</pre>
+        <div class="tip-box">Use <code>LEFT JOIN</code> when you want to keep all records from the left table, even if there's no match. Unmatched rows will show <code>NULL</code> for the right table's columns.</div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#FAECE7;color:#993C1D">CTE</span>
+        <div>
+          <div class="syntax-title">WITH (Common Table Expression)</div>
+          <div class="syntax-desc">Create readable, reusable subqueries</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#FAECE7;color:#993C1D">✦ Purpose — break complex queries into named, readable steps</span>
+        <pre><span class="kw">WITH</span> completed_rides <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> vehicle_type, booking_value, ride_distance
+    <span class="kw">FROM</span>   <span class="tbl">ncr_ride_bookings</span>
+    <span class="kw">WHERE</span>  booking_status = <span class="val">'Completed'</span>
+),
+summary <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> vehicle_type,
+           <span class="fn">ROUND</span>(<span class="fn">AVG</span>(booking_value), <span class="val">2</span>) <span class="kw">AS</span> avg_fare
+    <span class="kw">FROM</span>   completed_rides
+    <span class="kw">GROUP BY</span> vehicle_type
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> summary <span class="kw">ORDER BY</span> avg_fare <span class="kw">DESC</span>;</pre>
+        <div class="tip-box">CTEs make long queries readable. Think of each <code>WITH</code> block as a mini-table you define before the main query.</div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#EAF3DE;color:#3B6D11">WINDOW</span>
+        <div>
+          <div class="syntax-title">Window Functions (OVER, PARTITION BY)</div>
+          <div class="syntax-desc">Row-level calculations with group context</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#EAF3DE;color:#3B6D11">✦ Purpose — rank, run totals, or compare rows without collapsing them</span>
+        <pre><span class="kw">SELECT</span>
+    booking_id,
+    vehicle_type,
+    booking_value,
+    <span class="fn">RANK</span>() <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> vehicle_type
+        <span class="kw">ORDER BY</span> booking_value <span class="kw">DESC</span>
+    ) <span class="kw">AS</span> value_rank,
+    <span class="fn">AVG</span>(booking_value) <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> vehicle_type
+    ) <span class="kw">AS</span> avg_per_type
+<span class="kw">FROM</span> <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">WHERE</span> booking_status = <span class="val">'Completed'</span>;</pre>
+        <div class="tip-box">Window functions are powerful for ranking top customers, computing running totals, or comparing each row to a group average — all without losing row-level detail.</div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#E6F1FB;color:#185FA5">DATE</span>
+        <div>
+          <div class="syntax-title">Date & Time Functions</div>
+          <div class="syntax-desc">Extract trends over time</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#E6F1FB;color:#185FA5">✦ Purpose — analyze patterns by day, month, or hour</span>
+        <pre><span class="kw">SELECT</span>
+    <span class="fn">EXTRACT</span>(<span class="kw">MONTH FROM</span> booking_date) <span class="kw">AS</span> month,
+    <span class="fn">TO_CHAR</span>(booking_date, <span class="val">'Day'</span>)      <span class="kw">AS</span> day_name,
+    <span class="fn">EXTRACT</span>(<span class="kw">HOUR FROM</span> booking_time)   <span class="kw">AS</span> hour_of_day,
+    <span class="fn">COUNT</span>(*)                           <span class="kw">AS</span> total_rides
+<span class="kw">FROM</span> <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">GROUP BY</span> <span class="val">1</span>, <span class="val">2</span>, <span class="val">3</span>
+<span class="kw">ORDER BY</span> month, hour_of_day;</pre>
+        <div class="tip-box">Common date functions in PostgreSQL: <code>EXTRACT()</code> · <code>DATE_TRUNC()</code> · <code>TO_CHAR()</code> · <code>AGE()</code> · <code>NOW()</code></div>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#E1F5EE;color:#0F6E56">CASE</span>
+        <div>
+          <div class="syntax-title">CASE WHEN (Conditional Logic)</div>
+          <div class="syntax-desc">Create categories and labels from raw values</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#E1F5EE;color:#0F6E56">✦ Purpose — segment data into buckets for easier analysis</span>
+        <pre><span class="kw">SELECT</span>
+    booking_id,
+    booking_value,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> booking_value < <span class="val">200</span>  <span class="kw">THEN</span> <span class="val">'Low'</span>
+        <span class="kw">WHEN</span> booking_value < <span class="val">600</span>  <span class="kw">THEN</span> <span class="val">'Medium'</span>
+        <span class="kw">ELSE</span>                            <span class="val">'High'</span>
+    <span class="kw">END</span> <span class="kw">AS</span> fare_segment,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> driver_ratings >= <span class="val">4.5</span> <span class="kw">THEN</span> <span class="val">'Excellent'</span>
+        <span class="kw">WHEN</span> driver_ratings >= <span class="val">3.5</span> <span class="kw">THEN</span> <span class="val">'Good'</span>
+        <span class="kw">ELSE</span>                             <span class="val">'Needs Improvement'</span>
+    <span class="kw">END</span> <span class="kw">AS</span> rating_label
+<span class="kw">FROM</span> <span class="tbl">ncr_ride_bookings</span>;</pre>
+      </div>
+    </div>
+
+    <div class="syntax-card">
+      <div class="syntax-head" onclick="toggle(this)">
+        <span class="syntax-badge" style="background:#FAEEDA;color:#854F0B">NULL</span>
+        <div>
+          <div class="syntax-title">Handling NULL values</div>
+          <div class="syntax-desc">Clean and replace missing data</div>
+        </div>
+        <i class="ti ti-chevron-down toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="syntax-body">
+        <span class="purpose-pill" style="background:#FAEEDA;color:#854F0B">✦ Purpose — deal with empty values (common in ride cancellations)</span>
+        <pre><span class="kw">SELECT</span>
+    booking_id,
+    <span class="fn">COALESCE</span>(payment_method, <span class="val">'Unknown'</span>)       <span class="kw">AS</span> payment,
+    <span class="fn">COALESCE</span>(driver_ratings, <span class="val">0</span>)               <span class="kw">AS</span> rating,
+    <span class="fn">NULLIF</span>(incomplete_rides_reason, <span class="val">''</span>)       <span class="kw">AS</span> reason
+<span class="kw">FROM</span> <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">WHERE</span> booking_value <span class="kw">IS NOT NULL</span>;</pre>
+        <div class="warn-box">⚠ Our dataset has many NULL values in cancellation and rating columns — always check with <code>WHERE column IS NULL</code> before aggregating those fields.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- POWER BI PANEL -->
+  <div id="panel-powerbi" class="panel">
+    <p class="section-label">How to connect PostgreSQL to Power BI</p>
+
+    <div class="powerbi-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Install the PostgreSQL ODBC driver</h4>
+        <p>Download and install <strong>pgODBC</strong> on the machine running Power BI Desktop. This is the bridge Power BI uses to talk to PostgreSQL.<br><br>Download: <a href="https://www.postgresql.org/ftp/odbc/versions/msi/" style="color:#185FA5">postgresql.org → ODBC drivers</a></p>
+      </div>
+    </div>
+
+    <div class="powerbi-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Open Power BI → Get Data → PostgreSQL</h4>
+        <p>In Power BI Desktop: <em>Home → Get Data → More → Database → PostgreSQL Database</em>. Enter your server and database details:</p>
+        <pre>Server:   localhost   <span class="cmt">(or your server IP)</span>
+Database: postgres    <span class="cmt">(or your DB name)</span>
+Port:     5432</pre>
+      </div>
+    </div>
+
+    <div class="powerbi-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Authenticate with your pgAdmin credentials</h4>
+        <p>Choose <em>Database</em> authentication. Enter the same username and password you use in pgAdmin (default user: <code>postgres</code>).</p>
+      </div>
+    </div>
+
+    <div class="powerbi-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Import table or write a custom SQL query</h4>
+        <p>In the Navigator, check <code>ncr_ride_bookings</code> to load the full table. Or click <em>Advanced Options</em> to paste a custom SQL query — Power BI will run it and load only the result.</p>
+        <pre><span class="cmt">-- Example: load only completed rides</span>
+<span class="kw">SELECT</span> booking_date, vehicle_type,
+       booking_value, ride_distance,
+       driver_ratings, payment_method
+<span class="kw">FROM</span>  <span class="tbl">ncr_ride_bookings</span>
+<span class="kw">WHERE</span> booking_status = <span class="val">'Completed'</span></pre>
+      </div>
+    </div>
+
+    <div class="powerbi-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Choose Import or DirectQuery mode</h4>
+        <p><strong>Import</strong> — loads data into Power BI memory. Faster visuals. Needs manual refresh.<br><strong>DirectQuery</strong> — queries PostgreSQL live. Always current but slower. For 150k rows, <em>Import</em> is recommended.</p>
+      </div>
+    </div>
+
+    <div class="powerbi-step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>Build your visuals in Power BI</h4>
+        <p>Once connected, drag fields to build charts. Suggested first visuals for this dataset:</p>
+        <pre><span class="cmt">✦ Bar chart  → Rides by vehicle_type</span>
+<span class="cmt">✦ Line chart → booking_value over booking_date</span>
+<span class="cmt">✦ Pie chart  → Booking status breakdown</span>
+<span class="cmt">✦ Map visual → Pickup locations (if geocoded)</span>
+<span class="cmt">✦ Card KPI   → Total revenue, Avg fare, Avg rating</span></pre>
+      </div>
+    </div>
+
+    <div class="tip-box" style="margin-top:1rem">
+      <i class="ti ti-bulb" aria-hidden="true"></i> <strong>Pro tip:</strong> Do heavy filtering and aggregation in SQL (pgAdmin) before connecting to Power BI. Let PostgreSQL do the heavy lifting — Power BI handles the visuals.
+    </div>
+  </div>
+
+  <!-- ROADMAP PANEL -->
+  <div id="panel-roadmap" class="panel">
+    <p class="section-label">Suggested next lectures after SQL basics</p>
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 2</div>
+        <div class="roadmap-title">Data Cleaning in SQL</div>
+        <div class="roadmap-sub">Handle NULLs, duplicates, inconsistent values, and data type casting using the ride bookings dataset.</div>
+        <span class="roadmap-tag" style="background:#E1F5EE;color:#0F6E56">Hands-on</span>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 3</div>
+        <div class="roadmap-title">Exploratory Data Analysis (EDA)</div>
+        <div class="roadmap-sub">Use GROUP BY, aggregates, and CASE to find patterns: peak hours, top routes, cancellation trends.</div>
+        <span class="roadmap-tag" style="background:#E6F1FB;color:#185FA5">Analysis</span>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 4</div>
+        <div class="roadmap-title">Power BI Integration</div>
+        <div class="roadmap-sub">Connect pgAdmin to Power BI, build a dashboard with KPIs, charts, and slicers from the imported data.</div>
+        <span class="roadmap-tag" style="background:#EEEDFE;color:#534AB7">Dashboard</span>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 5</div>
+        <div class="roadmap-title">DAX Basics in Power BI</div>
+        <div class="roadmap-sub">Write DAX measures to compute Total Revenue, % Completion Rate, and Average Driver Rating.</div>
+        <span class="roadmap-tag" style="background:#FAEEDA;color:#854F0B">Power BI</span>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 6</div>
+        <div class="roadmap-title">Advanced SQL — Subqueries & CTEs</div>
+        <div class="roadmap-sub">Write multi-level queries to find top-earning vehicle types and repeat customers.</div>
+        <span class="roadmap-tag" style="background:#FAECE7;color:#993C1D">Advanced</span>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">Lecture 7</div>
+        <div class="roadmap-title">Storytelling with Data</div>
+        <div class="roadmap-sub">Present findings using Power BI reports — choose the right chart type, add annotations, and present insights.</div>
+        <span class="roadmap-tag" style="background:#EAF3DE;color:#3B6D11">Capstone</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT SHEET PANEL -->
+  <div id="panel-cheatsheet" class="panel">
+    <p class="section-label">Quick reference</p>
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <h4>Query structure (order matters)</h4>
+        <code>
+          <span class="kw">SELECT</span>   columns<br>
+          <span class="kw">FROM</span>     table<br>
+          <span class="kw">WHERE</span>    row filter<br>
+          <span class="kw">GROUP BY</span> columns<br>
+          <span class="kw">HAVING</span>   group filter<br>
+          <span class="kw">ORDER BY</span> column<br>
+          <span class="kw">LIMIT</span>    n
+        </code>
+      </div>
+      <div class="cheat-card">
+        <h4>Aggregate functions</h4>
+        <code>
+          <span class="fn">COUNT</span>(*)          all rows<br>
+          <span class="fn">COUNT</span>(col)        non-null<br>
+          <span class="fn">SUM</span>(col)          total<br>
+          <span class="fn">AVG</span>(col)          average<br>
+          <span class="fn">MIN</span>(col)          smallest<br>
+          <span class="fn">MAX</span>(col)          largest<br>
+          <span class="fn">ROUND</span>(val, 2)    2 decimals
+        </code>
+      </div>
+      <div class="cheat-card">
+        <h4>Filter operators</h4>
+        <code>
+          =, !=, &lt;, &gt;<br>
+          <span class="kw">BETWEEN</span> a <span class="kw">AND</span> b<br>
+          <span class="kw">IN</span> ('a','b','c')<br>
+          <span class="kw">LIKE</span> 'Palam%'<br>
+          <span class="kw">IS NULL</span><br>
+          <span class="kw">IS NOT NULL</span><br>
+          <span class="kw">AND</span>, <span class="kw">OR</span>, <span class="kw">NOT</span>
+        </code>
+      </div>
+      <div class="cheat-card">
+        <h4>Date functions (PostgreSQL)</h4>
+        <code>
+          <span class="fn">EXTRACT</span>(MONTH <span class="kw">FROM</span> col)<br>
+          <span class="fn">EXTRACT</span>(HOUR <span class="kw">FROM</span> col)<br>
+          <span class="fn">DATE_TRUNC</span>('month', col)<br>
+          <span class="fn">TO_CHAR</span>(col, 'Mon YYYY')<br>
+          <span class="fn">NOW</span>()<br>
+          <span class="fn">CURRENT_DATE</span>
+        </code>
+      </div>
+      <div class="cheat-card">
+        <h4>NULL handling</h4>
+        <code>
+          <span class="fn">COALESCE</span>(col, default)<br>
+          <span class="fn">NULLIF</span>(col, value)<br>
+          <span class="fn">IS NULL</span><br>
+          <span class="fn">IS NOT NULL</span>
+        </code>
+      </div>
+      <div class="cheat-card">
+        <h4>Window functions</h4>
+        <code>
+          <span class="fn">ROW_NUMBER</span>() OVER (...)<br>
+          <span class="fn">RANK</span>() OVER (...)<br>
+          <span class="fn">DENSE_RANK</span>() OVER (...)<br>
+          <span class="fn">LAG</span>(col, 1) OVER (...)<br>
+          <span class="fn">LEAD</span>(col, 1) OVER (...)<br>
+          <span class="fn">SUM</span>(col) OVER (...)
+        </code>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div id="panel-quiz" class="panel">
+    <p class="section-label">Check your understanding</p>
+    <div class="quiz-progress" id="quiz-progress">Question 1 of 5</div>
+    <div class="quiz-wrap" id="quiz-container"></div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggle(head) {
+  const body = head.nextElementSibling;
+  const icon = head.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+
+const questions = [
+  {
+    q: "Which clause filters rows AFTER aggregation?",
+    opts: ["WHERE booking_value > 500", "HAVING COUNT(*) > 1000", "ORDER BY total_rides DESC", "LIMIT 10"],
+    correct: 1,
+    explain: "HAVING filters grouped results. WHERE runs before grouping and cannot reference aggregate functions."
+  },
+  {
+    q: "You want to replace NULL payment_method with 'Cash'. Which function do you use?",
+    opts: ["NULLIF(payment_method, 'Cash')", "ISNULL(payment_method)", "COALESCE(payment_method, 'Cash')", "REPLACE(payment_method, NULL, 'Cash')"],
+    correct: 2,
+    explain: "COALESCE(col, default) returns the first non-NULL value. It's the standard way to replace NULLs."
+  },
+  {
+    q: "To rank each ride by booking_value within each vehicle_type, you use:",
+    opts: ["GROUP BY vehicle_type ORDER BY booking_value", "RANK() OVER (PARTITION BY vehicle_type ORDER BY booking_value DESC)", "COUNT(*) OVER (PARTITION BY vehicle_type)", "CASE WHEN vehicle_type = 'Auto' THEN 1 END"],
+    correct: 1,
+    explain: "Window functions with PARTITION BY let you rank rows within a group without collapsing the result into one row per group."
+  },
+  {
+    q: "What does a LEFT JOIN do when there is no matching row in the right table?",
+    opts: ["It skips the row entirely", "It returns NULL for the right table's columns", "It throws an error", "It duplicates the left row"],
+    correct: 1,
+    explain: "LEFT JOIN keeps ALL rows from the left table. When no match exists in the right table, columns from that table are filled with NULL."
+  },
+  {
+    q: "Which SQL clause correctly extracts the month from booking_date in PostgreSQL?",
+    opts: ["MONTH(booking_date)", "DATEPART(month, booking_date)", "EXTRACT(MONTH FROM booking_date)", "FORMAT(booking_date, 'MM')"],
+    correct: 2,
+    explain: "PostgreSQL uses EXTRACT(part FROM column). MONTH() and DATEPART() are SQL Server/MySQL syntax. FORMAT() is also not standard in PostgreSQL."
+  }
+];
+
+let current = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('quiz-progress').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o, i) => `<button class="quiz-opt" onclick="answer(${i})" style="font-family:'DM Mono',monospace">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="feedback"></div>
+    ${current < questions.length - 1 ? `<button class="quiz-next" id="next-btn" onclick="nextQ()">Next question →</button>` : `<button class="quiz-next" id="next-btn" onclick="sendPrompt('Can you explain the SQL window functions in more detail with more ride booking examples?')">Ask Claude for more practice ↗</button>`}
+  `;
+  answered = false;
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts[q.correct].classList.add('correct');
+  if (idx !== q.correct) opts[idx].classList.add('wrong');
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.style.background = idx === q.correct ? '#EAF3DE' : '#FCEBEB';
+  fb.style.color = idx === q.correct ? '#27500A' : '#501313';
+  fb.textContent = (idx === q.correct ? '✓ Correct! ' : '✗ Not quite. ') + q.explain;
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQ() {
+  if (current < questions.length - 1) { current++; renderQuestion(); }
+}
+
+renderQuestion();
+</script>
